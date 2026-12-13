@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <algorithm>
+#include <cstring>
 
 static uint16_t swapEndianness(uint16_t x)
 {
@@ -106,7 +107,9 @@ static void derefRawData(const t* raw, t& candidate)
 
     if (raw) 
     {
-        candidate = *raw;
+        // raw points into a byte buffer at any offset, so it may not be aligned for t.
+        // memcpy reads it without a typed (misaligned) load.
+        memcpy(&candidate, raw, sizeof(t));
     }
 }
 
